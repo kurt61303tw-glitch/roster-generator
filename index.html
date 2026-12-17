@@ -2839,7 +2839,7 @@
     </div>
   </dialog>
 
-  <p class="app-version" id="appVersion" aria-label="版本日期：115年12月17日，功能優化">版本日期：115/12/17｜功能優化</p>
+  <p class="app-version" id="appVersion" aria-label="版本日期：115年12月17日，新增 AI 代入完成時跳出提示實際使用之 Gemini 模型名稱">版本日期：115/12/17｜新增 AI 代入完成時跳出提示實際使用之 Gemini 模型名稱</p>
 
   <!-- Embed Excel template base64 -->
   <script>
@@ -5662,7 +5662,7 @@
           if (resp.ok) {
             const data = await resp.json();
             const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (text) return text;
+            if (text) { showAiModelUsedNotice(model); return text; }
           }
         } catch (e) {}
       }
@@ -6524,6 +6524,7 @@
           if (!jsonMatch) throw new Error('AI 未能回傳有效之 JSON 結構');
           resultJson = JSON.parse(jsonMatch[0]);
           resultJson._usedModel = model;
+          showAiModelUsedNotice(model);
           break;
         } catch (e) {
           lastError = e;
@@ -8546,5 +8547,30 @@ ${validShifts.map(s => `  - 班別代號【${s.code}】（名稱：${s.name}）�
       buildRosterData();
     });
   </script>
+<script>
+    /* === AI 代入模型即時提示彈出橫幅（零版面異動） === */
+    function showAiModelUsedNotice(modelId) {
+      if (!modelId) return;
+      try {
+        const pretty = String(modelId).split('-').map(w => /^[a-z]/.test(w) ? w[0].toUpperCase() + w.slice(1) : w).join(' ');
+        let toast = document.getElementById('aiModelUsedToast');
+        if (!toast) {
+          toast = document.createElement('div');
+          toast.id = 'aiModelUsedToast';
+          toast.setAttribute('role', 'status');
+          toast.setAttribute('aria-live', 'polite');
+          toast.style.cssText = 'position:fixed;top:20px;right:20px;z-index:99999;max-width:min(460px,calc(100vw - 32px));padding:13px 18px;border-radius:14px;background:linear-gradient(135deg,#fffaf0 0%,#eef6f0 100%);border:2px solid #24483a;box-shadow:0 14px 36px rgba(23,50,39,.24);color:#173227;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;font-size:16px;font-weight:750;line-height:1.5;display:flex;align-items:center;gap:12px;transition:opacity .25s ease;';
+          document.body.appendChild(toast);
+        }
+        toast.innerHTML = `<span style="font-size:22px;line-height:1;flex:none">🤖</span><div style="flex:1;min-width:0"><div>本次 AI 代入使用模型：</div><div style="color:#b5441b;font-size:17px;font-weight:900">${pretty} <span style="font-size:13.5px;font-weight:600;color:#5e745f">(${String(modelId).replace(/[<>&"]/g,'')})</span></div></div><button type="button" aria-label="關閉提示" style="border:0;background:transparent;color:#6f756c;font-size:22px;line-height:1;cursor:pointer;padding:2px 6px">×</button>`;
+        toast.querySelector('button').onclick = () => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 250); };
+        toast.style.opacity = '1';
+        clearTimeout(toast._hideTimer);
+        toast._hideTimer = setTimeout(() => {
+          if (toast && toast.parentNode) { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 260); }
+        }, 9000);
+      } catch (e) {}
+    }
+</script>
 </body>
 </html>
