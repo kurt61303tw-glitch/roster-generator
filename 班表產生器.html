@@ -1939,6 +1939,21 @@
     .section-focus-pulse {
       animation: sectionPulseAlert 0.65s ease-in-out 3;
     }
+    .app-version {
+      position: fixed;
+      right: 18px;
+      bottom: 12px;
+      z-index: 8;
+      margin: 0;
+      color: #475569;
+      font-size: 13px;
+      line-height: 1.35;
+      letter-spacing: .02em;
+      pointer-events: none;
+    }
+    @media print {
+      .app-version { display: none !important; }
+    }
 
   </style>
 </head>
@@ -2296,7 +2311,7 @@
             <!-- Populated dynamically: month & western date/time -->
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            <span id="laborLawModelBadge" style="font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;background:#f1f5f9;color:#475569;border:1px solid #cbd5e1">🤖 AI 模型：Gemini 2.5 Flash</span>
+            <span id="laborLawModelBadge" style="font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;background:#f1f5f9;color:#475569;border:1px solid #cbd5e1">🤖 AI 模型：自動偵測最新模型</span>
             <span id="laborLawSyncBadge" style="font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0">🌐 法規全自動同步中</span>
           </div>
         </div>
@@ -2623,7 +2638,7 @@
               <span class="guide-step-num">步驟 3</span>
               <strong class="guide-step-title">AI 智慧分析 <span class="guide-badge-opt">推薦</span></strong>
             </div>
-            <p class="guide-step-text">點擊頂端<strong>「✨AI 智慧分析與設定」</strong>上傳排班表原圖。系統自動強化翻拍照片清晰度、鎖定 <strong>Gemini 2.5 Flash</strong> 最高精準度辨識，搭配<strong>每週分段錨定與水平班段漂移復位技術</strong>，自動排除排休與公假／上課註記，落實<strong>兩班制 24 小時優先</strong>、<strong>重複班別依 04 順位排列</strong>與<strong>「見字填字、無字留空」</strong>鐵律。</p>
+            <p class="guide-step-text">點擊頂端<strong>「✨AI 智慧分析與設定」</strong>上傳排班表原圖。系統自動強化翻拍照片清晰度、自動偵測並優先帶入 <strong>Google Gemini 最新可用模型</strong>（若當下不可用則自動順延下一個模型）進行最高精準度辨識，搭配<strong>每週分段錨定與水平班段漂移復位技術</strong>，自動排除排休與公假／上課註記，落實<strong>兩班制 24 小時優先</strong>、<strong>重複班別依 04 順位排列</strong>與<strong>「見字填字、無字留空」</strong>鐵律。</p>
           </div>
           <div class="guide-step-card">
             <div class="guide-step-card-head">
@@ -2692,7 +2707,7 @@
             <p>點擊頂端「✨AI 智慧分析與設定」按鈕，開啟全自動排班圖文辨識：</p>
             <ul>
               <li><strong>頂端工具列單行常駐零位移</strong>：按鈕「✨ AI 智慧分析與設定」與「⚠️ AI 問題紀錄」固定常駐頂端單行排開，鎖定高度、永不折行，AI 辨識完成前後版面零位移。</li>
-              <li><strong>鎖定最高精準度模型與零隨機性</strong>：系統固定優先調用 Google 最新、精準度最高之 <strong>Gemini 2.5 Flash</strong> 並鎖定零隨機性參數，具備平滑自動降級備援，完成後主動於狀態橫幅與檢核報告頂部標記使用之模型。</li>
+              <li><strong>自動優先帶入最新模型與平滑順延備援</strong>：系統連線時會自動偵測 Google 官方最新可用之 <strong>Gemini 新世代模型</strong>並依版本號由新到舊優先帶入（若當下模型不可用或額度受限，將自動順延切換至下一個模型），同時鎖定零隨機性參數，完成後主動於狀態橫幅與檢核報告頂部標記實際使用之模型。</li>
               <li><strong>上傳照片自動高解析度放大與對比強化</strong>：上傳手機拍攝的紙本班表照片時，系統自動放大至高解析度並強化字體與格線對比，讓雙行假日小字與密集格線清晰可辨。</li>
               <li><strong>02~04 必要項目置中進度檢核彈窗</strong>：若 02 班別起訖未達 24 小時、或 04 人員庫未建立，AI 啟動時會彈出置中視窗清楚列出缺少項目，引導一鍵完成後再辨識。</li>
               <li><strong>表頭日期與每週分段雙重錨定技術</strong>：針對台灣醫療與長照機構排班表結構，系統強制將每位同仁的每一格垂直對齊表頭日期數字與每週粗黑分隔線，以顯性日期鍵值逐日綁定，並自動排除小月最右側無日期的空白尾欄。</li>
@@ -2823,6 +2838,8 @@
       </div>
     </div>
   </dialog>
+
+  <p class="app-version" id="appVersion" aria-label="版本日期：115年12月17日，功能優化">版本日期：115/12/17｜功能優化</p>
 
   <!-- Embed Excel template base64 -->
   <script>
@@ -5357,7 +5374,7 @@
       // 更新彈窗內的 AI 辨識模型標記（簡潔乾淨，不造成視覺負擔）
       const modelBadge = $('laborLawModelBadge');
       if (modelBadge) {
-        const rawModel = state.lastUsedAiModel || 'Gemini 2.5 Flash';
+        const rawModel = state.lastUsedAiModel || '自動偵測最新模型';
         const cleanModelName = rawModel.split('（')[0].trim();
         modelBadge.textContent = '🤖 AI 模型：' + cleanModelName;
       }
@@ -5581,9 +5598,59 @@
       }
     }
 
+    // 動態評估與排序 Gemini 可用模型（未來出新版本自動優先帶入，不可用時自動順延下一個）
+    function isUsableGeminiModel(name) {
+      const lower = String(name || '').toLowerCase();
+      if (!lower.startsWith('gemini-')) return false;
+      if (/(tts|audio|image|imagen|veo|embedding|embed|aqa|live|realtime|whisper|robotics|computer-use|learnlm)/i.test(lower)) return false;
+      return true;
+    }
+
+    function scoreGeminiModel(name) {
+      const lower = String(name || '').toLowerCase();
+      if (!isUsableGeminiModel(lower)) return -9999;
+      if (lower === 'gemini-flash-latest') return 2700;
+      if (lower === 'gemini-pro-latest') return 2550;
+      const verMatch = lower.match(/^gemini-(\d+(?:\.\d+)?)/);
+      const ver = verMatch ? parseFloat(verMatch[1]) : 1.0;
+      let score = Math.round(ver * 1000);
+      if (lower.includes('flash')) {
+        score += (lower.includes('lite') || lower.includes('8b')) ? 300 : 600;
+      } else if (lower.includes('pro')) {
+        score += 450;
+      }
+      if (!lower.includes('preview') && !lower.includes('exp')) score += 40;
+      if (lower.endsWith('-latest') || lower.endsWith('-001')) score += 20;
+      return score;
+    }
+
+    async function getDynamicGeminiCandidateModels(apiKey, preferredModel = '') {
+      const fallbackModels = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'];
+      let candidateModels = [...fallbackModels];
+      try {
+        const listUrl = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
+        const listResp = await fetch(listUrl);
+        if (listResp.ok) {
+          const listData = await listResp.json();
+          const available = (listData.models || [])
+            .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+            .map(m => m.name.replace(/^models\//, ''))
+            .filter(isUsableGeminiModel)
+            .sort((a, b) => scoreGeminiModel(b) - scoreGeminiModel(a));
+          if (available.length) {
+            candidateModels = [...new Set([...available, ...fallbackModels])];
+          }
+        }
+      } catch (e) {}
+      if (preferredModel && candidateModels.includes(preferredModel)) {
+        candidateModels = [preferredModel, ...candidateModels.filter(m => m !== preferredModel)];
+      }
+      return candidateModels;
+    }
+
     // 純文字內容取得 helper
     async function callGeminiTextContent(parts, apiKey) {
-      const candidateModels = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+      const candidateModels = await getDynamicGeminiCandidateModels(apiKey);
       for (const model of candidateModels) {
         try {
           const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -6413,38 +6480,24 @@
     }
 
     function formatFriendlyModelName(modelCode) {
-      if (!modelCode) return 'Gemini 2.5 Flash（最新高速精準模型）';
+      if (!modelCode) return 'Gemini 最新可用模型（自動偵測）';
       const m = String(modelCode).toLowerCase();
-      if (m.includes('2.5') && m.includes('flash')) return 'Gemini 2.5 Flash（最新高速精準模型）';
-      if (m.includes('2.0') && m.includes('flash')) return 'Gemini 2.0 Flash（高速度穩定模型）';
-      if (m.includes('1.5') && m.includes('pro')) return 'Gemini 1.5 Pro（深度推理分析模型）';
-      if (m.includes('1.5') && m.includes('flash')) return 'Gemini 1.5 Flash（經典快速模型）';
+      const verMatch = m.match(/^gemini-(\d+(?:\.\d+)?)/);
+      if (verMatch) {
+        const ver = verMatch[1];
+        if (m.includes('flash') && m.includes('lite')) return `Gemini ${ver} Flash-Lite（輕量快速模型）`;
+        if (m.includes('flash')) return `Gemini ${ver} Flash（最新高速精準模型）`;
+        if (m.includes('pro')) return `Gemini ${ver} Pro（深度推理分析模型）`;
+        return `Gemini ${ver}（自動偵測模型）`;
+      }
+      if (m === 'gemini-flash-latest') return 'Gemini Flash Latest（官方最新穩定模型）';
+      if (m === 'gemini-pro-latest') return 'Gemini Pro Latest（官方最新推理模型）';
       return modelCode;
     }
 
     async function callGeminiApi(parts, apiKey, preferredModel = '') {
-      // 嚴格優先使用精準度最高之 Gemini 2.5 Flash / 2.5 Pro，修正原本 flashModels 覆蓋優先順序之問題
-      const preferredOrder = ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash', 'gemini-1.5-pro', 'gemini-1.5-flash', 'gemini-flash-latest'];
-      let candidateModels = [...preferredOrder];
-      if (preferredModel && candidateModels.includes(preferredModel)) {
-        candidateModels = [preferredModel, ...candidateModels.filter(m => m !== preferredModel)];
-      }
-      try {
-        const listUrl = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
-        const listResp = await fetch(listUrl);
-        if (listResp.ok) {
-          const listData = await listResp.json();
-          const available = (listData.models || [])
-            .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
-            .map(m => m.name.replace(/^models\//, ''));
-          if (available.length) {
-            const topAvailable = candidateModels.filter(m => available.includes(m));
-            const otherFullFlash = available.filter(m => m.includes('flash') && !m.includes('lite') && !m.includes('8b') && !topAvailable.includes(m));
-            const fallbackLite = available.filter(m => m.includes('flash') && !topAvailable.includes(m) && !otherFullFlash.includes(m));
-            candidateModels = [...new Set([...topAvailable, ...otherFullFlash, ...candidateModels, ...fallbackLite, ...available])];
-          }
-        }
-      } catch (e) {}
+      // 動態偵測 Google 官方最新可用 Gemini 模型並依版本號由新到舊優先帶入，失敗時自動順延下一個模型
+      const candidateModels = await getDynamicGeminiCandidateModels(apiKey, preferredModel);
 
       let resultJson = null;
       let lastError = null;
