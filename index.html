@@ -2839,7 +2839,7 @@
     </div>
   </dialog>
 
-  <p class="app-version" id="appVersion" aria-label="版本日期：115年12月17日，AI 代入完成後於頁面上方置中常駐顯示使用之 Gemini 模型名稱（手動關閉）與測試連線模型顯示">版本日期：115/12/17｜AI 代入完成後於頁面上方置中常駐顯示使用之 Gemini 模型名稱（手動關閉）與測試連線模型顯示</p>
+  <p class="app-version" id="appVersion" aria-label="版本日期：115年12月20日，升級 AI 模型排序為嚴格最新世代優先（Gemini 4.0／未來 5.0・6.0 優先於舊版），保留上方置中模型常駐顯示">版本日期：115/12/20｜升級 AI 模型排序為嚴格最新世代優先（Gemini 4.0／未來 5.0・6.0 優先於舊版），保留上方置中模型常駐顯示</p>
 
   <!-- Embed Excel template base64 -->
   <script>
@@ -5638,7 +5638,7 @@
             .filter(isUsableGeminiModel)
             .sort((a, b) => scoreGeminiModel(b) - scoreGeminiModel(a));
           if (available.length) {
-            candidateModels = [...new Set([...available, ...fallbackModels])];
+            candidateModels = window.sortGeminiModelsLatestFirst ? window.sortGeminiModelsLatestFirst([...available, ...fallbackModels]) : [...new Set([...available, ...fallbackModels])];
           }
         }
       } catch (e) {}
@@ -8549,6 +8549,33 @@ ${validShifts.map(s => `  - 班別代號【${s.code}】（名稱：${s.name}）�
   </script>
 <script>
     /* === 最新模型偵測與 AI 代入模型即時提示（支援 Dialog Top-Layer，零版面異動） === */
+    window.sortGeminiModelsLatestFirst = function(modelList) {
+      try {
+        const list = Array.isArray(modelList) ? [...new Set(modelList.filter(Boolean))] : [];
+        if (!list.length) return list;
+        const score = id => {
+          const lower = String(id || '').toLowerCase();
+          if (/(embedding|embed|imagen|image|veo|tts|audio|live|realtime|aqa|robotics|computer-use|deep-research|learnlm|whisper)/.test(lower)) return -1;
+          const m = lower.match(/^gemini-(\d+(?:\.\d+)?)(?:-(.+))?$/);
+          if (!m) return lower === 'gemini-flash-latest' ? 1500 : (lower === 'gemini-pro-latest' ? 1400 : 100);
+          const ver = parseFloat(m[1]);
+          const suf = m[2] || '';
+          let tier = 50;
+          if (/^neon\b/.test(suf)) tier = 95;
+          else if (/^pro\b/.test(suf) && !/exp|001/.test(suf)) tier = 90;
+          else if (/^flash\b/.test(suf) && !/lite|8b/.test(suf)) tier = 88;
+          else if (/^hydrogen\b/.test(suf)) tier = 86;
+          else if (/^argon\b/.test(suf)) tier = 84;
+          else if (/^carbon\b/.test(suf)) tier = 82;
+          else if (/flash-lite/.test(suf)) tier = 60;
+          if (/preview|exp/.test(suf)) tier -= 5;
+          return ver * 1000 + tier;
+        };
+        const scored = list.map(id => ({ id, s: score(id) })).filter(x => x.s > 0).sort((a, b) => b.s - a.s).map(x => x.id);
+        return scored.length ? scored : list;
+      } catch (e) { return modelList; }
+    };
+
     window.pickLatestGeminiModelInfo = function(models) {
       try {
         const score = id => {
