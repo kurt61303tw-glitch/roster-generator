@@ -2839,7 +2839,7 @@
     </div>
   </dialog>
 
-  <p class="app-version" id="appVersion" aria-label="版本日期：115年12月20日，修正 AI 辨識 PDF／圖片班表時完整帶入檔案內所有姓名（未先填人員庫也不漏人）並維持最新模型優先">版本日期：115/12/20｜修正 AI 辨識 PDF／圖片班表時完整帶入檔案內所有姓名（未先填人員庫也不漏人）並維持最新模型優先</p>
+  <p class="app-version" id="appVersion" aria-label="版本日期：115年12月21日，恢復嚴格依 04 人員庫名單與優先順序帶入（過濾非名單人員），維持最新 Gemini 模型優先與上方置中模型常駐顯示">版本日期：115/12/21｜恢復嚴格依 04 人員庫名單與優先順序帶入（過濾非名單人員），維持最新 Gemini 模型優先與上方置中模型常駐顯示</p>
 
   <!-- Embed Excel template base64 -->
   <script>
@@ -7430,9 +7430,8 @@ ${validShifts.map(s => `  - 班別代號【${s.code}】（名稱：${s.name}）�
 4. 【第四步：手寫塗黑方塊／塗改格（OBSCURED）與單格雙行字佔位鐵律（嚴禁跳格漏數）】：
    - 若某員工在某日的儲存格被黑筆塗滿成黑色方塊、塗改或立可白塗銷，【該格依然佔據那 1 天的日期位置】！必須在該日期 Key 填入 "OBSCURED"（代表塗黑取消排班），【絕對禁止跳過或省略該日期】，否則會導致該週內後面日期往前移位！
    - 若同一儲存格內印有上下兩行字（例如上行「國」、下行「4/4」或「4/5」，或上行「例／休」、下行數字「1～4」），屬於【同一個日期格（1 天）】，請合併填為 "國4/4"、"例4"、"休3"，絕對不可拆成 2 天！
-5. 【完整擷取檔案／圖片中所有實際排班人員】：
-   - 必須完整擷取上傳 PDF／圖片班表中「所有實際有排班之工作人員姓名」，不可因為某位人員尚未填寫在 04 人員庫名單中就忽略或漏掉！
-   - 若該姓名已存在於 04 人員庫名單中，請統一採用 04 名單上的標準姓名；若檔案中出現 04 名單未列出的有效排班人員，仍須照實擷取其姓名與每日班別填入 detectedPersons、personSchedules 與 dayAssignments。
+5. 【非人員庫之其他職類列忽略】：
+   - 若表格下半部隔著空白列另有其他非 04 人員庫之人員列，請直接忽略，僅提取 04 人員庫名單中之人員！
 
 【提問與跳出視窗唯一標準】：
 一般字跡微瑕或筆誤，請直接依人員庫名單與班別代號自動對應，【切勿】隨意提問打擾使用者！
@@ -7501,30 +7500,26 @@ ${validShifts.map(s => `  - 班別代號【${s.code}】（名稱：${s.name}）�
         const activeMo = parseInt($('monthSelect')?.value, 10) || curMo;
         const monthDaysCount = getDaysInMonth(activeYr, activeMo);
 
-        // 2. 人員名單：完整合併檔案／圖片中辨識出的所有有效姓名（保留既有人員庫優先順序，未列入者自動補齊，絕不漏人）
-        {
+        // 2. 人員名單：若人員庫原先為空，才從辨識結果填充；若已有成員，絕對不被污染，嚴格依現有人員庫為準
+        if (state.persons.length === 0) {
           const namesToPopulate = [];
-          const collectName = rawP => {
-            const name = String(rawP || '').trim();
-            if (!name || namesToPopulate.includes(name)) return;
-            namesToPopulate.push(name);
-          };
-          if (Array.isArray(result.detectedPersons)) result.detectedPersons.forEach(collectName);
-          if (Array.isArray(result.personSchedules)) result.personSchedules.forEach(ps => collectName(ps?.person));
-          if (Array.isArray(result.dayAssignments)) result.dayAssignments.forEach(da => collectName(da?.person));
-
-          let addedNewStaff = false;
-          namesToPopulate.forEach(p => {
-            const alreadyMatched = state.persons.length > 0 && typeof matchPersonWithPriority === 'function'
-              ? matchPersonWithPriority(p, state.persons)
-              : (state.persons.includes(p) ? p : '');
-            if (!alreadyMatched && !state.persons.includes(p)) {
-              state.persons.push(p);
-              addedNewStaff = true;
-            }
-          });
-          if (addedNewStaff || (!state.priorityPerson && state.persons.length > 0)) {
-            if (!state.priorityPerson && state.persons.length > 0) state.priorityPerson = state.persons[0];
+          if (Array.isArray(result.detectedPersons) && result.detectedPersons.length > 0) {
+            result.detectedPersons.forEach(rawP => {
+              const p = String(rawP || '').trim();
+              if (p && !namesToPopulate.includes(p)) namesToPopulate.push(p);
+            });
+          }
+          if (namesToPopulate.length === 0 && Array.isArray(result.personSchedules)) {
+            result.personSchedules.forEach(ps => {
+              const p = String(ps.person || '').trim();
+              if (p && !namesToPopulate.includes(p)) namesToPopulate.push(p);
+            });
+          }
+          if (namesToPopulate.length > 0) {
+            namesToPopulate.forEach(p => {
+              if (!state.persons.includes(p)) state.persons.push(p);
+            });
+            state.priorityPerson = state.persons[0] || '';
             renderPersonTags();
           }
         }
@@ -7537,15 +7532,9 @@ ${validShifts.map(s => `  - 班別代號【${s.code}】（名稱：${s.name}）�
             .map(p => String(p || '').trim())
             .filter(Boolean)
         );
-        if (Array.isArray(result.personSchedules)) {
+        if (actuallyDetectedInImage.size === 0 && Array.isArray(result.personSchedules)) {
           result.personSchedules.forEach(ps => {
-            const p = String(ps?.person || '').trim();
-            if (p) actuallyDetectedInImage.add(p);
-          });
-        }
-        if (Array.isArray(result.dayAssignments)) {
-          result.dayAssignments.forEach(da => {
-            const p = String(da?.person || '').trim();
+            const p = String(ps.person || '').trim();
             if (p) actuallyDetectedInImage.add(p);
           });
         }
