@@ -2839,7 +2839,7 @@
     </div>
   </dialog>
 
-  <p class="app-version" id="appVersion" aria-label="版本日期：115年12月21日，恢復嚴格依 04 人員庫名單與優先順序帶入（過濾非名單人員），維持最新 Gemini 模型優先與上方置中模型常駐顯示">版本日期：115/12/21｜恢復嚴格依 04 人員庫名單與優先順序帶入（過濾非名單人員），維持最新 Gemini 模型優先與上方置中模型常駐顯示</p>
+  <p class="app-version" id="appVersion" aria-label="版本日期：115年12月22日，停用自動搬班，忠實保留雙人同班">版本日期：115/12/22｜停用自動搬班，忠實保留雙人同班</p>
 
   <!-- Embed Excel template base64 -->
   <script>
@@ -7735,14 +7735,8 @@ ${validShifts.map(s => `  - 班別代號【${s.code}】（名稱：${s.name}）�
         let assignedPersonCount = 0;
         const twiceDaysSet = new Set(detectedTwoDays);
 
-        // 執行二維正交校驗與連續出勤區塊水平偏移復位（消除因雙行假別或塗黑格造成的 ±1/±2 日水平位移，且嚴格保留真實缺班與重複班別）
-        rawParsedAssignments = reconcileHorizontalShiftDrift(
-          rawParsedAssignments,
-          monthDaysCount,
-          state.persons,
-          state.shifts,
-          twiceDaysSet
-        );
+        // 115/12/22 修正：停用舊版 reconcileHorizontalShiftDrift 自動偏移搬班與補班演算法，
+        // 避免將原班表刻意安排之「同班兩人（如 7/1 雙人 N 班）」誤搬移至空班日期，或擅自幫休假同仁補班，100% 忠實呈現原檔排班。
 
         // 將 rawParsedAssignments 依日期分組
         const assignmentsByDay = {};
