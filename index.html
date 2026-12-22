@@ -2214,10 +2214,16 @@
 
         <div class="preview-actions">
           <span class="hint" style="font-size:17px;font-weight:750">💡 提示：直接於上方各欄點選「填表人員」下拉選單即可即時修改，匯出 Excel 自動整合為標準單一工作表。</span>
-          <button type="button" class="btn btn-success" id="exportExcelBtn">
-            <span>📊</span>
-            <span>下載 EXCEL (.xlsx)</span>
-          </button>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <button type="button" class="btn btn-outline" id="clearMonthRosterBtn" title="清除當月預覽中的所有已排班人員（保留人員庫與班別設定）" style="border-color:#d98b6c;color:#9a3412;background:#fff8f5">
+              <span>🧹</span>
+              <span>一鍵清除當月班表</span>
+            </button>
+            <button type="button" class="btn btn-success" id="exportExcelBtn">
+              <span>📊</span>
+              <span>下載 EXCEL (.xlsx)</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -2839,7 +2845,7 @@
     </div>
   </dialog>
 
-  <p class="app-version" id="appVersion" aria-label="版本日期：115年12月22日，停用自動搬班，忠實保留雙人同班">版本日期：115/12/22｜停用自動搬班，忠實保留雙人同班</p>
+  <p class="app-version" id="appVersion" aria-label="版本日期：115年12月22日，新增當月班表一鍵清除按鈕">版本日期：115/12/22｜新增當月班表一鍵清除按鈕</p>
 
   <!-- Embed Excel template base64 -->
   <script>
@@ -8464,6 +8470,11 @@ ${validShifts.map(s => `  - 班別代號【${s.code}】（名稱：${s.name}）�
       setTimeout(() => URL.revokeObjectURL(a.href), 1500);
     }
 
+    $('clearMonthRosterBtn')?.addEventListener('click', () => {
+      if (!confirm('確定要一鍵清除當月所有已排班人員嗎？\n（04 人員庫名單、02 班別設定與已儲存範本都會完整保留）')) return;
+      buildRosterData({ emptyPersons: true });
+      autoSaveWorkingState();
+    });
     $('exportExcelBtn')?.addEventListener('click', generateExcel);
     $('exportExcelTopBtn')?.addEventListener('click', generateExcel);
     $('exportWordBtn')?.addEventListener('click', generateWord);
